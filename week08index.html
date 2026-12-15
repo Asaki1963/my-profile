@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>メンバーページ</title>
+</head>
+<body class="bg-gray-100 p-4">
+    <div id="list" class="grid gap-4"></div>
+        <div class="flex gap-8 m-4">
+            <button id="All" class="w-full bg-blue-600 text-white font-bold py-2 rounded hover:bg-blue-800 transition">
+                全員
+            </button>    
+            <button id="Engineer" class="w-full bg-blue-600 text-white font-bold py-2 rounded hover:bg-blue-800 transition">
+                エンジニア
+            </button>    
+            <button id="Designer" class="w-full bg-blue-600 text-white font-bold py-2 rounded hover:bg-blue-800 transition">
+                デザイナー
+            </button>
+        </div>
+    <script>
+    const members = [
+        { name: "A", role: "デザイナー",   comment: "UIにこだわっています" },
+        { name: "B", role: "エンジニア", comment: "バックエンドが得意です" },
+        { name: "C", role: "PdM",         comment: "ユーザー視点を大切に" },
+        { name: "D", role: "ライター",     comment:"読まれる文章を作成します"},
+        { name: "E", role: "エンジニア", comment:"フロントエンドを担当しています"},
+    ];
+
+    const list = document.getElementById("list");
+    const allBtn = document.querySelector("#All");
+    const engineerBtn = document.querySelector("#Engineer")
+    const designerBtn = document.querySelector("#Designer")
+
+    function showMembers(targetMembers) {
+    list.innerHTML = "";
+
+        targetMembers.forEach((member) => {
+        const card = document.createElement("div");
+        card.className = "bg-white rounded shadow p-4";
+        card.innerHTML = `
+            <h2 class="text-lg font-bold">${member.name}</h2>
+            <p class="text-blue-600 text-sm">${member.role}</p>
+            <p class="text-gray-600 mt-2">${member.comment}</p>
+        `;
+        list.appendChild(card);
+    });
+    }
+
+    allBtn.addEventListener("click", () => {
+    showMembers(members);
+    });
+
+    engineerBtn.addEventListener("click", () => {
+    const engineers = members.filter((member) => {
+    return member.role === "エンジニア";
+    });
+    showMembers(engineers);
+    });
+
+    designerBtn.addEventListener("click", () => {
+    const designers = members.filter((member) => {
+    return member.role === "デザイナー";
+    });
+    showMembers(designers); 
+    });
+    showMembers(members);
+</script>
+</body>
+</html>

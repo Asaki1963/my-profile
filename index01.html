@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>GitHubユーザー情報表示ツール</title>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+    <div class="bg-white p-4 w-full max-w-md rounded shadow">
+
+        <form id="signupForm" novalidate>
+            <label for="username" class="block text-lg text-gray-800 mb-2">ユーザー名</label>
+            <input type="text" id="username" placeholder="例: octocat" required class="border text-xl rounded my-4 px-2 w-full">
+        
+            <p id="message" class="text-sm font-medium mb-4"></p>
+
+            <!-- ★ id="submitBtn" と、disabled（無効化）時の見た目を指定するクラスを追加 -->
+            <button type="submit" id="submitBtn" class="w-full bg-blue-600 text-white font-bold py-2 rounded hover:bg-blue-800 disabled:bg-blue-400 disabled:cursor-not-allowed transition">
+                参照
+            </button>
+        </form>
+
+        <div id="result" class="hidden mt-6 text-center">
+            <img id="avatar_url" src="" alt="プロフィール画像" class="w-24 h-24 rounded-full mx-auto mb-4">
+            <h2 id="name" class="text-xl font-bold mb-2"></h2>
+            <p id="bio" class="text-gray-600 mb-4"></p>
+
+            <!-- ★ Followers とリポジトリ数（Repos）を2列で並べて表示 -->
+            <div class="grid grid-cols-2 gap-3 mb-4">
+                <p class="bg-gray-100 rounded p-3">Followers：<span id="followers" class="font-bold text-blue-600"></span></p>
+                <p class="bg-gray-100 rounded p-3">Repos：<span id="repos" class="font-bold text-blue-600"></span></p>
+            </div>
+
+            <!-- ★ GitHubプロフィールページへのリンクボタンを追加 -->
+            <a id="profileLink" href="" target="_blank" rel="noopener noreferrer" class="inline-block w-full border border-blue-600 text-blue-600 font-bold py-2 rounded hover:bg-blue-50 transition">
+                GitHubプロフィールを見る
+            </a>
+        </div>
+    </div>
+
+    <script>    
+        const form = document.getElementById("signupForm");
+        const message = document.getElementById("message");
+        const submitBtn = document.getElementById("submitBtn"); // ★ ボタンを取得
+
+        const result = document.getElementById("result");
+        const avatar_url = document.getElementById("avatar_url");
+        const displayName = document.getElementById("name");
+        const bio = document.getElementById("bio");
+        const followers = document.getElementById("followers");
+        const repos = document.getElementById("repos"); // ★ リポジトリ数表示先を取得
+        const profileLink = document.getElementById("profileLink"); // ★ リンク要素を取得
+
+        async function fetchGitHubUser(username) {
+            const response = await fetch(
+                `https://api.github.com/users/${encodeURIComponent(username)}`
+            );
+
+            if (!response.ok) {
+                throw new Error("ユーザーが見つかりませんでした。");
+            }
+
+            const data = await response.json();
+            return data;
+        }
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const inputUsername = document.getElementById("username").value.trim();
+
+            message.textContent = "";
+            result.classList.add("hidden");
+
+            if (!inputUsername) {
+                message.textContent = "ユーザー名を入力してください。";
+                message.className = "text-sm font-medium text-red-600 mb-4";
+                return;
+            }
+
+            // ★ 通信開始前：ボタンを無効化して「読み込み中...」に変える
+            submitBtn.disabled = true;
+            submitBtn.textContent = "読み込み中...";
+
+            try {
+                const data = await fetchGitHubUser(inputUsername);
+
+                avatar_url.src = data.avatar_url;
+                displayName.textContent = data.name || "名前が登録されていません";
+                bio.textContent = data.bio || "自己紹介は登録されていません。";
+                followers.textContent = data.followers;
+                repos.textContent = data.public_repos; // ★ リポジトリ数を反映
+                profileLink.href = data.html_url; // ★ プロフィールURLをリンク先に反映
+
+                result.classList.remove("hidden");
+            } catch (error) {
+                message.textContent = error.message;
+                message.className = "text-sm font-medium text-red-600 mb-4";
+            } finally {
+                // ★ 成功してもエラーで失敗しても、最後に必ずボタンを元に戻す
+                submitBtn.disabled = false;
+                submitBtn.textContent = "参照";
+            }
+        });
+    </script>
+</body>
+</html>

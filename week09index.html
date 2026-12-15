@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>ユーザー登録フォーム</title>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+    <div class="bg-white p-8 w-full max-w-md">
+        <h1 class="text-xl font-bold mb-6">ユーザー登録</h1>
+
+        <form id="signupForm" novalidate>
+
+            <label for="name" class="text-sm text-gray-800 mb-2">お名前</label>
+            <input type="text" id="name" placeholder="山田太郎" required class="border rounded px-3 py-2 w-full mb-4">
+
+            <label for="email" class="text-sm text-gray-800 mb-2">メールアドレス</label>
+            <input type="email" id="email" placeholder="example@mail.com" required class="border rounded px-3 py-2 w-full mb-4">
+
+            <label for="password" class="text-sm text-gray-800 mb-2">パスワード（8文字以上）</label>
+            <input type="password" id="password" minlength="8" maxlength="100" required class="border rounded px-3 py-2 w-full mb-4">
+
+            <div class="flex items-center gap-2 mb-4">
+                <input type="checkbox" id="agree" required>
+                <label for="agree" class="text-sm text-gray-800">利用規約に同意する</label>
+            </div>
+
+            <p id="message" class="text-sm font-medium mb-4"></p>
+
+            <button type="submit" class="w-full bg-blue-600 text-white font-bold py-2 rounded hover:bg-blue-800 transition">
+                登録
+            </button>
+        </form>
+    </div>
+
+    <script>
+        const form = document.getElementById("signupForm");
+        const message = document.getElementById("message");
+
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+            const agree = document.getElementById("agree").checked;
+
+            if (!name || !email || !password) {
+                message.textContent = "すべての項目を入力してください。";
+                message.className = "text-sm font-medium text-red-600 mb-4";
+                return;
+            } //if (name === "" || email === "" || password === "")と同じ !=NOT,||=or
+              //className=HTMLのclass属性を変更
+
+            if (password.length < 8) {
+                message.textContent = "パスワードは8文字以上で入力してください。";
+                message.className = "text-sm font-medium text-red-600 mb-4";
+                return;
+            }
+
+            if (!agree) {
+                message.textContent = "利用規約に同意してください。";
+                message.className = "text-sm font-medium text-red-600 mb-4";
+                return;
+            }
+
+            message.textContent = "登録が完了しました！";
+            message.className = "text-sm font-medium text-green-600 mb-4";
+
+            form.reset();
+        });
+    </script>
+</body>
+</html>
